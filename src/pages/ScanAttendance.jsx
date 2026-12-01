@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRScanner from '../components/QRScanner'
+import GalleryScan from '../components/GalleryScan'
 import { supabase } from '../lib/supabase'
 import { getPosition } from '../lib/geo'
 import { getDeviceId } from '../lib/device'
@@ -34,6 +35,14 @@ export default function ScanAttendance() {
     <div className="card narrow center">
       <h1>Scan attendance QR</h1>
       {status !== 'done' && <QRScanner onScan={onScan} paused={status !== 'scanning'} />}
+      {status !== 'done' && (
+        <>
+          <GalleryScan onScan={onScan} disabled={status !== 'scanning'} />
+          <p className="muted small">
+            Took a screenshot of the QR? Scan it from your gallery within ~40 seconds, before the code expires.
+          </p>
+        </>
+      )}
       {status === 'checking' && <p className="muted">Checking your location…</p>}
       {result && (
         <p className={result.ok ? 'good big' : 'error big'}>{result.message}</p>
