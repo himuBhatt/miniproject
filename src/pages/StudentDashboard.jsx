@@ -7,13 +7,25 @@ export default function StudentDashboard() {
   const { user } = useAuth()
   const [mine, setMine] = useState([])
   const [all, setAll] = useState([])
+  const [locations, setLocations] = useState([])
   const [error, setError] = useState('')
 
   async function load() {
-    const { data: s } = await supabase.rpc('my_summary')
-    setMine(s ?? [])
-    const { data: c } = await supabase.from('courses').select('*').order('code')
-    setAll(c ?? [])
+    const [summaryResult, coursesResult, locationsResult] = await Promise.all([
+      supabase.rpc('my_summary'),
+      supabase.from('courses').select('*').order('code'),
+      supabase.from('attendance')
+        .select('id, lat, lng, marked_at')
+        .not('lat', 'is', null)
+        .not('lng', 'is', null)
+        .order('marked_at', { ascending: false })
+        .limit(5),
+    ])
+    setMine(summaryResult.data ?? [])
+    setAll(coursesResult.data ?? [])
+    setLocations(locationsResult.data ?? [])
+    const loadError = summaryResult.error || coursesResult.error || locationsResult.error
+    setError(loadError?.message ?? '')
   }
   useEffect(() => { load() }, [])
 
@@ -33,6 +45,25 @@ export default function StudentDashboard() {
         <h1>My attendance</h1>
         <Link className="btn" to="/student/scan">Scan QR</Link>
       </div>
+
+      {error && <p className="error">{error}</p>}
+      <section className="card">
+        <h2>My recent attendance locations</h2>
+        {locations.length === 0 ? (
+          <p className="muted">No attendance location recorded yet. Scan an attendance QR to record your coordinates.</p>
+        ) : (
+          <ul className="plain">
+            {locations.map((location) => (
+              <li key={location.id}>
+                <span>{new Date(location.marked_at).toLocaleString()}</span>
+                <span className="muted small">
+                  Latitude {location.lat.toFixed(6)}, Longitude {location.lng.toFixed(6)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {mine.length === 0 && <p className="muted">You are not enrolled in any course. Enroll below.</p>}
       <div className="list">
