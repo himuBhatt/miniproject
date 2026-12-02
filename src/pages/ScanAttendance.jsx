@@ -9,11 +9,13 @@ import { getDeviceId } from '../lib/device'
 export default function ScanAttendance() {
   const [status, setStatus] = useState('scanning') // scanning | checking | done
   const [result, setResult] = useState(null)
+  const [position, setPosition] = useState(null)
 
   async function onScan(text) {
     setStatus('checking')
     try {
       const pos = await getPosition()
+      setPosition(pos)
       const { data, error } = await supabase.rpc('mark_attendance', {
         p_token: text,
         p_lat: pos.lat,
@@ -44,6 +46,11 @@ export default function ScanAttendance() {
         </>
       )}
       {status === 'checking' && <p className="muted">Checking your location…</p>}
+      {position && (
+        <p className="muted small">
+          Your location: Latitude {position.lat.toFixed(6)}, Longitude {position.lng.toFixed(6)}
+        </p>
+      )}
       {result && (
         <p className={result.ok ? 'good big' : 'error big'}>{result.message}</p>
       )}

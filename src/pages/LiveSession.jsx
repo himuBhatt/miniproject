@@ -41,7 +41,7 @@ export default function LiveSession() {
     setSession(s)
     const { data: a } = await supabase
       .from('attendance')
-      .select('marked_at, distance_m, profiles(full_name, roll_no)')
+      .select('marked_at, distance_m, lat, lng, profiles(full_name, roll_no)')
       .eq('session_id', sessionId)
       .order('marked_at', { ascending: false })
     setPresent(a ?? [])
@@ -80,6 +80,11 @@ export default function LiveSession() {
               <p className="muted small">Students must scan this live code. Screenshots expire in seconds.</p>
             </>
           )}
+          {session && (
+            <p className="muted small">
+              Classroom location: Latitude {session.room_lat.toFixed(6)}, Longitude {session.room_lng.toFixed(6)}
+            </p>
+          )}
           {error && <p className="error">{error}</p>}
           {!over && <button className="btn danger" onClick={endSession}>End session</button>}
         </div>
@@ -90,7 +95,14 @@ export default function LiveSession() {
           <ul className="plain">
             {present.map((p, i) => (
               <li key={i}>
-                <span>{p.profiles.roll_no} · {p.profiles.full_name}</span>
+                <span>
+                  {p.profiles.roll_no} · {p.profiles.full_name}
+                  {p.lat != null && p.lng != null && (
+                    <span className="muted small">
+                      <br />Latitude {p.lat.toFixed(6)}, Longitude {p.lng.toFixed(6)}
+                    </span>
+                  )}
+                </span>
                 <span className="muted small">{Math.round(p.distance_m)} m</span>
               </li>
             ))}
