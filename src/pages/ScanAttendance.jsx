@@ -47,10 +47,13 @@ export default function ScanAttendance() {
       )}
       {status === 'checking' && <p className="muted">Checking your location…</p>}
       {position && (
-        <p className="muted small">
-          Your location: Latitude {position.lat.toFixed(6)}, Longitude {position.lng.toFixed(6)}
-        </p>
-      )}
+  <p className="muted small">
+    Your location: Latitude {position.lat.toFixed(6)},
+    Longitude {position.lng.toFixed(6)}
+    <br />
+    GPS accuracy: ±{Math.round(position.accuracy)} metres
+  </p>
+)}
       {result && (
         <p className={result.ok ? 'good big' : 'error big'}>{result.message}</p>
       )}
